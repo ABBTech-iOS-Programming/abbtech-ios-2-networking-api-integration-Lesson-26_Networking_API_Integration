@@ -8,15 +8,25 @@
 import SwiftUI
 
 struct CategoryView: View {
+    var isSelected:Bool
+    var category:String
+    
     var body: some View {
         ZStack{
-            Text("dsadsa")
+            Text(category)
+                .font(.system(size: 12))
+                .fontWeight(.semibold)
+                .foregroundStyle(isSelected ? .white : .black)
+            
         }
         .frame(height: 38)
+        .padding(.horizontal,22)
+        .background(isSelected ? .main:.bg)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
         
     }
 }
 
 #Preview {
-    CategoryView()
+    CategoryView(isSelected: false,category: "sdfsafds")
 }

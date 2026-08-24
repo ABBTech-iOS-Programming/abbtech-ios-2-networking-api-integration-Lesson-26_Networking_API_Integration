@@ -9,15 +9,22 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var categoryVM = CategoryViewModel()
+    @State private var selectedCategory = "All"
     var body: some View {
         ScrollView{
             DiscountBannerView()
             
-            ScrollView(.horizontal){
-                ForEach(categoryVM.categories ?? [],id: \.self){ category in
-                    Text(category)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack {
+                    ForEach(["All"] + (categoryVM.categories ?? []), id: \.self) { category in
+                        CategoryView(isSelected: selectedCategory == category, category: category)
+                            .onTapGesture {
+                                selectedCategory = category
+                            }
+                    }
                 }
             }
+            .frame(maxWidth: .infinity)
             
         }
         .task {
