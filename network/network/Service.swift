@@ -35,6 +35,29 @@ final class Service{
         
         
     }
+    
+    static func getProducts(_ categoryName:String) async throws -> ProductResponse {
+         let urlString = "https://dummyjson.com/products/category/\(categoryName)"
+        
+        guard let url = URL(string: urlString) else{
+            throw ErrorCases.invalidURL
+        }
+        
+        let (data,response) = try await URLSession.shared.data(from: url)
+        
+        guard let response = response as? HTTPURLResponse,
+              response.statusCode == 200 else{
+            throw ErrorCases.invalidResponse
+        }
+        
+        do{
+            let decoder = JSONDecoder()
+            return try decoder.decode(ProductResponse.self, from: data)
+        }
+        catch{
+            throw ErrorCases.invalidData
+        }
+    }
 }
 
 

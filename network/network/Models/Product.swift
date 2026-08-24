@@ -11,7 +11,7 @@ import SwiftUI
 
 
 // MARK: - Welcome
-struct ProductResponse {
+struct ProductResponse:Codable {
     let products: [Product]
     let total: Int
     let skip: Int
@@ -19,17 +19,17 @@ struct ProductResponse {
 }
 
 // MARK: - Product
-struct Product {
+struct Product:Codable {
     let id: Int
     let title: String
     let description: String
-    let category: Category
+    let category: String
     let price: Double
     let discountPercentage: Double
     let rating: Double
     let stock: Int
-    let tags: [Category]
-    let brand: String
+    let tags: [String]
+    let brand: String?
     let sku: String
     let weight: Int
     let dimensions: Dimensions
@@ -44,35 +44,26 @@ struct Product {
     let thumbnail: String
 }
 
-enum Category: String {
-    case fragrances
-    case perfumes
-}
-
 // MARK: - Dimensions
-struct Dimensions {
+struct Dimensions:Codable {
     let width: Double
     let height: Double
     let depth: Double
 }
 
 // MARK: - Meta
-struct Meta {
-    let createdAt: CreatedAt
-    let updatedAt: CreatedAt
+struct Meta:Codable {
+    let createdAt: String
+    let updatedAt: String
     let barcode: String
     let qrCode: String
 }
 
-enum CreatedAt: String {
-    case the20250430T094102053Z
-}
-
 // MARK: - Review
-struct Review {
+struct Review:Codable {
     let rating: Int
     let comment: String
-    let date: CreatedAt
+    let date: String
     let reviewerName: String
     let reviewerEmail: String
 }
