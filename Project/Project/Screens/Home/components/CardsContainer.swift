@@ -1,20 +1,22 @@
 import SwiftUI
 
 struct CardsContainer: View {
-    let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
+
+    @ObservedObject var vm: FetchViewModel
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
     ]
+
     var body: some View {
-        LazyVGrid(columns: columns,spacing: 10) {
-            ProductCard()
-            ProductCard()
-            ProductCard()
-            ProductCard()
-            ProductCard()
-            ProductCard()
-            ProductCard()
-            ProductCard()
+        LazyVGrid(
+            columns: columns,
+            spacing: 10
+        ) {
+            ForEach(vm.filteredProducts) { product in
+                ProductCard()
+            }
         }
     }
 }

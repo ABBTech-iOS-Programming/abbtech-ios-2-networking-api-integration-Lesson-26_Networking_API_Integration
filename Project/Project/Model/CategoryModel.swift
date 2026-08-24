@@ -5,7 +5,7 @@ typealias CategoriesResponse = [String]
 struct ProductResults: Decodable {
     let products: [Product]
 }
-struct Product: Decodable {
+struct Product: Decodable,Identifiable {
     let id: Int?
     let title: String?
     let description: String?
