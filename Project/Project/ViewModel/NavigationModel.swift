@@ -22,7 +22,7 @@ final class NavigationModel: ObservableObject {
     func destination(with route: Route) -> some View {
         switch route {
         case .productDetail(let id):
-            ProductDetailsScreen(id: id)
+            ProductDetailsScreen()
 
         }
     }
