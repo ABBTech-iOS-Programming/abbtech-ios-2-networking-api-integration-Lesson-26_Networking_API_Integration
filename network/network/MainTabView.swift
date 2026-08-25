@@ -12,7 +12,10 @@ struct MainTabView: View {
     var body: some View {
         TabView{
             Tab {
-                HomeView()
+                NavigationStack{
+                    HomeView()
+                }
+               
             } label: {
                 Image(systemName: "house")
             }

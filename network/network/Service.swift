@@ -37,7 +37,7 @@ final class Service{
     }
     
     static func getProducts(_ categoryName:String) async throws -> ProductResponse {
-         let urlString = "https://dummyjson.com/products/category/\(categoryName)"
+        let urlString = categoryName == "All" ? "https://dummyjson.com/products":"https://dummyjson.com/products/category/\(categoryName)"
         
         guard let url = URL(string: urlString) else{
             throw ErrorCases.invalidURL

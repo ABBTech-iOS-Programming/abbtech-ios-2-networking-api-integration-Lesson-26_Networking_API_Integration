@@ -10,8 +10,9 @@ import SwiftUI
 struct HomeView: View {
     @State private var categoryVM = CategoryViewModel()
     @State private var selectedCategory = "All"
+    
     var body: some View {
-        ScrollView{
+        ScrollView(showsIndicators: false){
             DiscountBannerView()
             
             ScrollView(.horizontal, showsIndicators: false) {
@@ -23,12 +24,19 @@ struct HomeView: View {
                             }
                     }
                 }
+                
             }
             .frame(maxWidth: .infinity)
             
+            ProductListView(selectedCategory: selectedCategory)
+            
         }
+        .padding(.horizontal,24)
+        .background(.screenBg)
+        
         .task {
             await categoryVM.getCategories()
+            
         }
     }
 }

@@ -19,7 +19,7 @@ struct ProductResponse:Codable {
 }
 
 // MARK: - Product
-struct Product:Codable {
+struct Product:Codable,Identifiable,Hashable {
     let id: Int
     let title: String
     let description: String
@@ -45,14 +45,14 @@ struct Product:Codable {
 }
 
 // MARK: - Dimensions
-struct Dimensions:Codable {
+struct Dimensions:Codable,Hashable {
     let width: Double
     let height: Double
     let depth: Double
 }
 
 // MARK: - Meta
-struct Meta:Codable {
+struct Meta:Codable,Hashable {
     let createdAt: String
     let updatedAt: String
     let barcode: String
@@ -60,7 +60,7 @@ struct Meta:Codable {
 }
 
 // MARK: - Review
-struct Review:Codable {
+struct Review:Codable,Hashable {
     let rating: Int
     let comment: String
     let date: String
