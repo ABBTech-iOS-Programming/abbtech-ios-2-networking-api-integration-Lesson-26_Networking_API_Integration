@@ -1,29 +1,39 @@
-import Combine
-import Foundation
+import Observation
 import SwiftUI
 
 enum Route: Hashable {
-    case productDetail(id: String)
+    case productDetail(product: Product)
 }
 
-final class NavigationModel: ObservableObject {
-    @Published var path = NavigationPath()
+@Observable
+final class NavigationModel {
 
-    func navigatePate(with route: Route) {
+    var path = NavigationPath()
+
+    func navigate(to route: Route) {
         path.append(route)
     }
 
     func back() {
-        if !path.isEmpty {
-            path.removeLast()
+        guard !path.isEmpty else {
+            return
         }
+
+        path.removeLast()
     }
+
+    func popToRoot() {
+        path = NavigationPath()
+    }
+
     @ViewBuilder
     func destination(with route: Route) -> some View {
         switch route {
-        case .productDetail(let id):
-            ProductDetailsScreen()
+        case .productDetail(let product):
+            ProductDetailsScreen(
+                product: product
 
+            )
         }
     }
 }

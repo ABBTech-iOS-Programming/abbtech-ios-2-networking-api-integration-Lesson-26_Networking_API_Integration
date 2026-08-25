@@ -1,14 +1,20 @@
 import SwiftUI
 
 struct ProductBottomBar: View {
-    let price: Double
+
+    let originalPrice: Double
+    let discountedPrice: Double
+    let discountPercentage: Double
+
     let onAddToCart: () -> Void
 
     var body: some View {
         HStack(spacing: 16) {
 
             ProductPriceView(
-                price: price
+                originalPrice: originalPrice,
+                discountedPrice: discountedPrice,
+                discountPercentage: discountPercentage
             )
 
             Spacer()

@@ -1,34 +1,47 @@
-import Combine
+import Observation
 import SwiftUI
 
-final class QuontityViewModel: ObservableObject {
-    @Published private(set) var count = 1
-    @Published private(set) var message: String
-    @Published private(set) var isEror: Bool
-    init(count: Int = 1, message: String, isEror: Bool) {
+@Observable
+final class QuontityViewModel {
+
+    private(set) var count: Int
+    private(set) var message: String
+    private(set) var isError: Bool
+
+    init(
+        count: Int = 1,
+        message: String = "",
+        isError: Bool = false
+    ) {
         self.count = count
         self.message = message
-        self.isEror = isEror
-    }
-    func increment() {
-        guard count <= 9 else {
-            message = "Max 10 elave ede bilersen"
-            isEror = true
-            return
-        }
-        count += 1
-        isEror = false
-        message = ""
-    }
-    func decrement() {
-        guard count < 1 else {
-            message = "Deyer menfi ve ya sifir ola bilmez"
-            isEror = true
-            return
-        }
-        count -= 1
-        isEror = false
-        message = ""
+        self.isError = isError
     }
 
+    func increment() {
+        guard count <= 9 else {
+            message = "Maksimum 10 məhsul əlavə edə bilərsən"
+            isError = true
+            return
+        }
+
+        count += 1
+        clearError()
+    }
+
+    func decrement() {
+        guard count > 1 else {
+            message = "Miqdar 1-dən az ola bilməz"
+            isError = true
+            return
+        }
+
+        count -= 1
+        clearError()
+    }
+
+    private func clearError() {
+        isError = false
+        message = ""
+    }
 }

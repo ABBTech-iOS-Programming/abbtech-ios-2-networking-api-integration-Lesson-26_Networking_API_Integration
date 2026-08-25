@@ -1,27 +1,37 @@
 import SwiftUI
 
 struct HomeScreen: View {
-    @ObservedObject var vm: FetchViewModel
+    @Environment(FetchViewModel.self) private var vm
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 20) {
+        @Bindable var vm = vm
+
+        ScrollView(
+            .vertical,
+            showsIndicators: false
+        ) {
+            VStack(
+                alignment: .leading,
+                spacing: 20
+            ) {
                 BannerView()
-                CategoryContainer(vm: vm)
-             
+
+                CategoryContainer()
+
                 SearchBox(
                     searchText: $vm.searchText
                 )
 
-                CardsContainer(vm: vm)
+                CardsContainer()
             }
-
-        }.padding().background(.softIvory).task {
+            .padding()
+        }
+        .background(.softIvory)
+        .task {
             await vm.loadInitialData()
         }
-
+        .refreshable {
+            await vm.loadInitialData()
+        }
     }
-}
-#Preview {
-    HomeScreen(vm: FetchViewModel())
 }

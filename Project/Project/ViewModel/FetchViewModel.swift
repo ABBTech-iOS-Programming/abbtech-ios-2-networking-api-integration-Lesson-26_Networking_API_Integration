@@ -1,16 +1,18 @@
-import Combine
 import Foundation
+import Observation
 
 @MainActor
-final class FetchViewModel: ObservableObject {
+@Observable
+final class FetchViewModel {
 
-    @Published private(set) var products: [Product] = []
-    @Published private(set) var categories: CategoriesResponse = []
+    private(set) var products: [Product] = []
+    private(set) var categories: CategoriesResponse = []
 
-    @Published var selectedCategory: String? = nil
-    @Published var searchText: String = ""
+    private(set) var productState: NetworkProductState = .idle
+    private(set) var categoryState: NetworkCategoryState = .idle
 
-    @Published private(set) var isLoading = false
+    var selectedCategory: String?
+    var searchText = ""
 
     private let baseURL = "https://dummyjson.com/products"
 
@@ -30,46 +32,83 @@ final class FetchViewModel: ObservableObject {
     }
 
     func loadInitialData() async {
-        isLoading = true
-        defer { isLoading = false }
+        async let products: Void = loadProducts()
+        async let categories: Void = loadCategories()
 
-        async let categoriesTask = fetchCategories()
-        async let productsTask = fetchProducts()
-
-        do {
-            categories = try await categoriesTask
-            products = try await productsTask
-        } catch {
-            print("Initial data error:", error)
-        }
+        _ = await (products, categories)
     }
 
     func selectCategory(_ category: String?) async {
         selectedCategory = category
+        await loadProducts()
+    }
 
-        isLoading = true
-        defer { isLoading = false }
+    func loadProducts() async {
+        productState = .loading
 
         do {
-            products = try await fetchProducts(
-                category: category
+            let data = try await fetchProducts(
+                category: selectedCategory
             )
+
+            products = data
+            productState = data.isEmpty ? .empty : .loaded
+
         } catch {
-            print("Category error:", error)
+            handleProductError(error)
+        }
+    }
+
+    func loadCategories() async {
+        categoryState = .loading
+
+        do {
+            let data = try await fetchCategories()
+
+            categories = data
+            categoryState = data.isEmpty ? .empty : .loaded
+
+        } catch {
+            handleCategoryError(error)
         }
     }
 
     private func fetchProducts(
-        category: String? = nil
+        category: String?
     ) async throws -> [Product] {
 
         let urlString: String
 
-        if let category {
-            urlString = "\(baseURL)/category/\(category)?limit=20"
+        if let category, !category.isEmpty {
+            urlString =
+                "\(baseURL)/category/\(category)?limit=20"
         } else {
-            urlString = "\(baseURL)?limit=0"
+            urlString =
+                "\(baseURL)?limit=0"
         }
+
+        let data = try await request(urlString)
+
+        return try JSONDecoder().decode(
+            ProductResults.self,
+            from: data
+        ).products
+    }
+
+    private func fetchCategories() async throws -> CategoriesResponse {
+        let data = try await request(
+            "\(baseURL)/category-list"
+        )
+
+        return try JSONDecoder().decode(
+            CategoriesResponse.self,
+            from: data
+        )
+    }
+
+    private func request(
+        _ urlString: String
+    ) async throws -> Data {
 
         guard let url = URL(string: urlString) else {
             throw URLError(.badURL)
@@ -86,38 +125,48 @@ final class FetchViewModel: ObservableObject {
             throw URLError(.badServerResponse)
         }
 
-        let decodedData = try JSONDecoder().decode(
-            ProductResults.self,
-            from: data
-        )
-
-        return decodedData.products
+        return data
     }
 
-    private func fetchCategories() async throws -> CategoriesResponse {
+    private func handleProductError(_ error: Error) {
+        if isCancellation(error) {
+            productState =
+                products.isEmpty
+                ? .idle
+                : .loaded
 
-        guard
-            let url = URL(
-                string: "\(baseURL)/category-list"
-            )
-        else {
-            throw URLError(.badURL)
+            return
         }
 
-        let (data, response) = try await URLSession.shared.data(
-            from: url
+        productState = .error(
+            error.localizedDescription
         )
+    }
 
-        guard
-            let httpResponse = response as? HTTPURLResponse,
-            (200...299).contains(httpResponse.statusCode)
-        else {
-            throw URLError(.badServerResponse)
+    private func handleCategoryError(_ error: Error) {
+        if isCancellation(error) {
+            categoryState =
+                categories.isEmpty
+                ? .idle
+                : .loaded
+
+            return
         }
 
-        return try JSONDecoder().decode(
-            CategoriesResponse.self,
-            from: data
+        categoryState = .error(
+            error.localizedDescription
         )
+    }
+
+    private func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError {
+            return true
+        }
+
+        if let urlError = error as? URLError {
+            return urlError.code == .cancelled
+        }
+
+        return false
     }
 }
