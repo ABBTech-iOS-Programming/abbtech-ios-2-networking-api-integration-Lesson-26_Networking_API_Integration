@@ -13,7 +13,7 @@ struct ProductDetailView: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var quantity = 1
-    @State private var isFavorite = false
+    @Environment(FavoriteViewModel.self) private var favoriteVM
     @State private var selectedImageIndex = 0
     
     private var formattedPrice: String {
@@ -142,10 +142,21 @@ struct ProductDetailView: View {
                 Text("Price")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
-                Text(formattedPrice)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(.main)
+                
+                HStack(spacing: 6) {
+                        Text(product.formattedDiscountedPrice)
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(.main)
+                        if product.hasDiscount {
+                            Text(product.formattedPrice)
+                                .font(.system(size: 13))
+                                .foregroundStyle(.secondary)
+                                .strikethrough()
+                        }
+                    }
+
             }
+            
             
             Spacer()
             
@@ -196,9 +207,11 @@ struct ProductDetailView: View {
                     .font(.system(size: 17, weight: .semibold))
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button { isFavorite.toggle() } label: {
-                    Image(systemName: isFavorite ? "heart.fill" : "heart")
-                        .foregroundColor(.black)
+                Button {
+                    favoriteVM.toggle(product)
+                } label: {
+                    Image(systemName: favoriteVM.isFavorite(product) ? "heart.fill" : "heart")
+                        .foregroundColor(favoriteVM.isFavorite(product) ? .red : .black)
                 }
             }
         }

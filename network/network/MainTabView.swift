@@ -8,41 +8,40 @@
 import SwiftUI
 
 struct MainTabView: View {
-    
+    @State private var favoriteVM = FavoriteViewModel()
     var body: some View {
-        TabView{
+        TabView {
             Tab {
-                NavigationStack{
+                NavigationStack {
                     HomeView()
                 }
-               
+
             } label: {
                 Image(systemName: "house")
             }
             Tab {
-               
+                NavigationStack {
+                    FavoritesView()
+                }
             } label: {
                 Image(systemName: "heart")
             }
             Tab {
-              
+
             } label: {
                 Image(systemName: "square")
             }
             Tab {
-               
+
             } label: {
                 Image(systemName: "circle")
             }
         }
-        .tint(.teal)
+        .tint(.main)
+        .environment(favoriteVM)
     }
 }
-
-
-
 
 #Preview {
     MainTabView()
 }
-

@@ -10,6 +10,7 @@ import SDWebImageSwiftUI
 
 struct ProductView: View {
     let product: Product
+    @Environment(FavoriteViewModel.self) private var favoriteVM
     
     private var formattedPrice: String {
         String(format: "$%.2f", product.price)
@@ -42,10 +43,16 @@ struct ProductView: View {
                 .lineLimit(2)
             
             HStack {
-                Text(formattedPrice)
+                Text(product.formattedDiscountedPrice)
                     .font(.system(size: 14))
                     .fontWeight(.semibold)
                 Spacer()
+                if product.hasDiscount {
+                        Text(product.formattedPrice)
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .strikethrough()
+                    }
                 Button {
                     // add to cart
                 } label: {
@@ -73,6 +80,20 @@ struct ProductView: View {
             }
             .padding(14)
         }
+        .overlay(alignment: .topTrailing) {
+                    Button {
+                        favoriteVM.toggle(product)
+                    } label: {
+                        Image(systemName: favoriteVM.isFavorite(product) ? "heart.fill" : "heart")
+                            .font(.system(size: 12))
+                            .foregroundColor(favoriteVM.isFavorite(product) ? .red : .secondary)
+                            .padding(8)
+                            .background(.white.opacity(0.9))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(6)
+                }
     }
 }
 

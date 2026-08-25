@@ -67,3 +67,22 @@ struct Review:Codable,Hashable {
     let reviewerName: String
     let reviewerEmail: String
 }
+
+
+extension Product {
+    var discountedPrice: Double {
+        price * (1 - discountPercentage / 100)
+    }
+    
+    var formattedPrice: String {
+        String(format: "$%.2f", price)
+    }
+    
+    var formattedDiscountedPrice: String {
+        String(format: "$%.2f", discountedPrice)
+    }
+    
+    var hasDiscount: Bool {
+        discountPercentage > 0
+    }
+}

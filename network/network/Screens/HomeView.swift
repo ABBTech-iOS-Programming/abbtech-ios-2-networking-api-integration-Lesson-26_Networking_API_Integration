@@ -38,9 +38,16 @@ struct HomeView: View {
             await categoryVM.getCategories()
             
         }
+        .refreshable {
+            await categoryVM.getCategories()
+        
+        }
     }
 }
 
 #Preview {
-    HomeView()
+    NavigationStack{
+        HomeView()
+    }
+    
 }
