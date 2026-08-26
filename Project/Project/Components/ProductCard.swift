@@ -117,7 +117,6 @@ struct ProductCard: View {
             )
         }
     }
-
     var body: some View {
         VStack(alignment: .leading) {
             imageArea
@@ -132,12 +131,5 @@ struct ProductCard: View {
             RoundedRectangle(cornerRadius: 18)
         )
         .contentShape(Rectangle())
-        .onTapGesture {
-            navigation.navigate(
-                to: .productDetail(
-                    product: product
-                )
-            )
-        }
     }
 }

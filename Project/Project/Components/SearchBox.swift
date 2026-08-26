@@ -9,7 +9,7 @@ struct SearchBox: View {
                 .resizable()
                 .frame(width: 16, height: 16)
                 .foregroundStyle(.warmGray)
-            TextField("Text", text: $searchText)
+            TextField("Search products", text: $searchText)
                 .font(.system(size: 14, weight: .regular))
                 .foregroundStyle(.warmGray)
         }

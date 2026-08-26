@@ -50,11 +50,21 @@ struct CategoryContainer: View {
             )
 
         case .error(let message):
-            ContentUnavailableView(
-                "Something went wrong",
-                systemImage: "exclamationmark.triangle",
-                description: Text(message)
-            )
+            ContentUnavailableView {
+                Label(
+                    "Something went wrong",
+                    systemImage: "exclamationmark.triangle"
+                )
+            } description: {
+                Text(message)
+            } actions: {
+                Button("Retry") {
+                    Task {
+                        await vm.loadCategories()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
         }
     }
 

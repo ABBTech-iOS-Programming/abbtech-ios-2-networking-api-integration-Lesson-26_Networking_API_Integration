@@ -62,13 +62,22 @@ struct CardsContainer: View {
                     "There are no products to display."
                 )
             )
-
         case .error(let message):
-            ContentUnavailableView(
-                "Something went wrong",
-                systemImage: "exclamationmark.triangle",
-                description: Text(message)
-            )
+            ContentUnavailableView {
+                Label(
+                    "Something went wrong",
+                    systemImage: "exclamationmark.triangle"
+                )
+            } description: {
+                Text(message)
+            } actions: {
+                Button("Retry") {
+                    Task {
+                        await vm.loadProducts()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
         }
     }
 }
