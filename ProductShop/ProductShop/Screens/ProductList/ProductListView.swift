@@ -1,5 +1,5 @@
 //
-//  ProductList.swift
+//  ProductListView.swift
 //  ProductShop
 //
 //  Created by Saida Mammadova on 27.08.26.
@@ -29,8 +29,6 @@ struct ProductListView: View {
             .refreshable {
                 await viewModel.loadProducts()
             }
-
-            ProductTabBarView()
         }
         .background(Color(.categoryBG).opacity(0.6))
         .task {

@@ -8,33 +8,21 @@
 import SwiftUI
 
 struct ProductCardView: View {
+
     let product: Product
+
+    @Environment(FavoritesManager.self) private var favoritesManager
+    @State private var showComingSoon = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topLeading) {
-                AsyncImage(url: URL(string: product.thumbnail)) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .padding(20)
-                    case .failure:
-                        placeholderImage
-                    case .empty:
-                        placeholderImage
-                            .overlay(ProgressView())
-                    @unknown default:
-                        placeholderImage
-                    }
-                }
-                .frame(height: 130)
-                .frame(maxWidth: .infinity)
-                .background(Color.appOrange.opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                productImage
 
                 ratingBadge
+                    .padding(8)
+                favoriteButton
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(8)
             }
 
@@ -52,21 +40,50 @@ struct ProductCardView: View {
 
                 Spacer()
 
-                Button {
-                    // sebete elave etme — irelide
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(Color.appOrange)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+                addButton
             }
         }
         .padding(8)
         .background(Color(.white))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .comingSoonAlert(isPresented: $showComingSoon)
+    }
+
+    private var productImage: some View {
+        AsyncImage(url: URL(string: product.thumbnail)) { phase in
+            switch phase {
+            case .success(let image):
+                image
+                    .resizable()
+                    .scaledToFit()
+                    .padding(20)
+            case .failure:
+                placeholderImage
+            case .empty:
+                placeholderImage
+                    .overlay(ProgressView())
+            @unknown default:
+                placeholderImage
+            }
+        }
+        .id(product.id)
+        .frame(height: 130)
+        .frame(maxWidth: .infinity)
+        .background(Color.appOrange.opacity(0.15))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var addButton: some View {
+        Button {
+            showComingSoon = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.subheadline)
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Color.appOrange)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
     }
 
     private var placeholderImage: some View {
@@ -90,7 +107,25 @@ struct ProductCardView: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
     }
-    
+
+    private var favoriteButton: some View {
+        Button {
+            favoritesManager.toggle(product)
+        } label: {
+            Image(
+                systemName: favoritesManager.isFavorite(product)
+                    ? "heart.fill" : "heart"
+            )
+            .font(.caption)
+            .foregroundStyle(
+                favoritesManager.isFavorite(product) ? .red : .white
+            )
+            .padding(6)
+            .background(.black.opacity(0.35))
+            .clipShape(Circle())
+        }
+    }
+
     @ViewBuilder
     private var priceView: some View {
         if product.hasDiscount {

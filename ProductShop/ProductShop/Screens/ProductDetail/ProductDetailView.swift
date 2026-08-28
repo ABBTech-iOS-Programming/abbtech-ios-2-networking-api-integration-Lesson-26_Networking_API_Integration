@@ -4,13 +4,14 @@ struct ProductDetailView: View {
 
     let product: Product
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var isFavorite = false
+    @Environment(FavoritesManager.self) private var favoritesManager
     @State private var quantity = 1
+    @State private var showComingSoon = false
 
     private var totalPrice: Double {
         product.discountedPrice * Double(quantity)
     }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -25,6 +26,7 @@ struct ProductDetailView: View {
             .padding()
         }
         .navigationBarTitleDisplayMode(.inline)
+        .comingSoonAlert(isPresented: $showComingSoon)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Product Detail")
@@ -32,10 +34,10 @@ struct ProductDetailView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    isFavorite.toggle()
+                    favoritesManager.toggle(product)
                 } label: {
-                    Image(systemName: isFavorite ? "heart.fill" : "heart")
-                        .foregroundStyle(isFavorite ? .red : .primary)
+                    Image(systemName: favoritesManager.isFavorite(product) ? "heart.fill" : "heart")
+                        .foregroundStyle(favoritesManager.isFavorite(product) ? .red : .primary)
                 }
             }
         }
@@ -122,7 +124,7 @@ struct ProductDetailView: View {
             Spacer()
 
             Button {
-                // cart-a elave etme — irelide
+                showComingSoon = true
             } label: {
                 Text("Add to Cart")
                     .font(.headline)
@@ -156,5 +158,6 @@ struct ProductDetailView: View {
                 images: []
             )
         )
+        .environment(FavoritesManager())
     }
 }
