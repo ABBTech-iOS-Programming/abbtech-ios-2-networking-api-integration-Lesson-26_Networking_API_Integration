@@ -9,9 +9,8 @@ struct ProductDetailView: View {
     @State private var quantity = 1
 
     private var totalPrice: Double {
-        product.price * Double(quantity)
+        product.discountedPrice * Double(quantity)
     }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {

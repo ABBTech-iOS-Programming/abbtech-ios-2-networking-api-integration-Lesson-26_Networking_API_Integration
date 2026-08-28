@@ -27,3 +27,13 @@ struct ProductListResponse: Decodable {
     let skip: Int
     let limit: Int
 }
+
+extension Product {
+    var discountedPrice: Double {
+        price * (1 - discountPercentage / 100)
+    }
+    
+    var hasDiscount: Bool {
+        discountPercentage > 0
+    }
+}

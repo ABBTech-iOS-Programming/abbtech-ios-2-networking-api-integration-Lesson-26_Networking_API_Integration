@@ -48,9 +48,7 @@ struct ProductCardView: View {
                 .foregroundStyle(.secondary)
 
             HStack {
-                Text("$\(product.price, specifier: "%.2f")")
-                    .font(.headline)
-                    .fontWeight(.bold)
+                priceView
 
                 Spacer()
 
@@ -91,5 +89,26 @@ struct ProductCardView: View {
         .font(.caption2)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
+    }
+    
+    @ViewBuilder
+    private var priceView: some View {
+        if product.hasDiscount {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("$\(product.price, specifier: "%.2f")")
+                    .font(.caption2)
+                    .strikethrough()
+                    .foregroundStyle(.secondary)
+
+                Text("$\(product.discountedPrice, specifier: "%.2f")")
+                    .font(.headline)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.red)
+            }
+        } else {
+            Text("$\(product.price, specifier: "%.2f")")
+                .font(.headline)
+                .fontWeight(.bold)
+        }
     }
 }
